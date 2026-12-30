@@ -11,10 +11,18 @@
 class Total::Linux
   # Get the total in bytes
   def memory
-    raise(Total::CantDetect) unless File.exist?('/proc/meminfo')
-    File.readlines('/proc/meminfo').each do |t|
+    meminfo.each do |t|
       return Integer(t.split(/ +/)[1]) * 1024 if t.start_with?('MemTotal:')
     end
     raise(Total::CantDetect, 'Can\'t detect memory size at /proc/meminfo')
+  rescue SystemCallError => e
+    raise(Total::CantDetect, e.message)
+  end
+
+  private
+
+  def meminfo
+    raise(Total::CantDetect) unless File.exist?('/proc/meminfo')
+    File.readlines('/proc/meminfo')
   end
 end
